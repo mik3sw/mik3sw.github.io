@@ -14,7 +14,7 @@ import { PRINCIPLES } from "@/lib/config/constants";
 import { ditherMaskStyle } from "@/lib/dither";
 import { cn } from "@/lib/utils";
 import { DitherFade } from "./dithercn/dither-fade";
-import { Decode } from "./dither/decode";
+import { DitherReveal } from "./dither/dither-reveal";
 
 /** The progress fill: a half-tone column, so the track reads as dots. */
 const FILL = ditherMaskStyle(0.5, { cell: 2 });
@@ -47,19 +47,22 @@ export default function Journey() {
   const clipPath = useTransform(progress, (v) => `inset(0 0 ${((1 - v) * 100).toFixed(2)}% 0)`);
 
   return (
-    <Decode as="section" id="journey" className="scroll-mt-20 py-24 md:py-32">
+    <section id="journey" className="scroll-mt-20 py-24 md:py-32">
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-14 px-5 md:px-8 lg:grid-cols-12 lg:gap-8">
         {/* Sticky rail on desktop with the peep for the active principle; stacked intro below lg. */}
         <div className="lg:col-span-5">
           <div className="lg:sticky lg:top-24">
             <h2 className="text-5xl font-semibold tracking-[-0.04em] md:text-7xl">How I work</h2>
             <p className="mt-6 max-w-[40ch] text-lg leading-relaxed text-muted-foreground">
-                I design, build and optimize software end to end, and reach for AI when a problem
-                calls for it. I studied Information Technology at the University of Milano-Bicocca.
-              </p>
+              I design, build and optimize software end to end, and reach for AI when a problem
+              calls for it. I studied Information Technology at the University of Milano-Bicocca.
+            </p>
 
-            <div
+            <DitherReveal
               aria-hidden="true"
+              delay={0.2}
+              cell={6}
+              duration={720}
               className="relative mt-10 hidden aspect-[5/4] max-w-sm overflow-hidden rounded-xl bg-panel lg:block"
             >
               <DitherFade side="bottom" size="75%" color="--dither-ink" className="opacity-60" />
@@ -75,7 +78,7 @@ export default function Journey() {
                   className="absolute bottom-0 left-1/2 w-[88%] -translate-x-1/2"
                 />
               </AnimatePresence>
-            </div>
+            </DitherReveal>
           </div>
         </div>
 
@@ -127,7 +130,7 @@ export default function Journey() {
           </ol>
         </div>
       </div>
-    </Decode>
+    </section>
   );
 }
 

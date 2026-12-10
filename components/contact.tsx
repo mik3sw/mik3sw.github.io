@@ -1,19 +1,32 @@
 import { SOCIAL_LINKS } from "@/lib/config/constants";
 import { ContactEmail } from "./contact-email";
 import { CopyEmail } from "./copy-email";
-import { Decode } from "./dither/decode";
-import { SunriseField } from "./dither/sunrise-field";
+import { Galaxy } from "./dithercn/galaxy";
 import { Magnetic } from "./motion/magnetic";
 import { SocialIcon } from "./social-icon";
 
 /*
-  The finale: a dithered sun rises behind the right half of the chapter as
-  it scrolls in. On phones it sits lower and fainter so the copy stays clean.
+  The finale sits under a dithered galaxy (dithercn Galaxy), turning slowly.
+  From md up it fills the right half beside the copy, its left edge dithered
+  out; on phones it gets its own band above the heading, so it never runs
+  behind the text.
 */
 export default function Contact() {
   return (
-    <Decode as="section" id="contact" className="relative scroll-mt-20 overflow-hidden py-24 md:py-40">
-      <SunriseField className="absolute inset-0 opacity-50 md:opacity-100 md:[mask-image:linear-gradient(to_right,transparent_38%,#000_70%)]" />
+    <section id="contact" className="relative scroll-mt-20 overflow-hidden py-24 md:py-40">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none relative -mt-8 mb-6 h-72 md:absolute md:inset-y-0 md:right-0 md:m-0 md:h-auto md:w-1/2 md:[mask-image:linear-gradient(to_right,transparent,#000_30%)]"
+      >
+        <Galaxy
+          tilt={50}
+          angle={110}
+          stars={0.8}
+          speed={0.6}
+          direction="counterclockwise"
+          className="absolute inset-0"
+        />
+      </div>
 
       <div className="relative mx-auto max-w-7xl px-5 md:px-8">
         <h2 className="max-w-[14ch] text-6xl leading-[0.95] font-semibold tracking-[-0.045em] text-balance md:text-8xl">
@@ -28,9 +41,7 @@ export default function Contact() {
 
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
             <Magnetic strength={0.25}>
-              <span data-ascii="fade">
-                <CopyEmail />
-              </span>
+              <CopyEmail />
             </Magnetic>
             <ul className="flex flex-wrap items-center gap-x-5 gap-y-2">
               {SOCIAL_LINKS.map(({ label, href, icon }) => (
@@ -50,7 +61,7 @@ export default function Contact() {
           </div>
         </div>
       </div>
-    </Decode>
+    </section>
   );
 }
 

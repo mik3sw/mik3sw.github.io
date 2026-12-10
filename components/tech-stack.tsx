@@ -17,7 +17,6 @@ import {
 import { SOCIALS } from "@/lib/config/constants";
 import { ditherMaskStyle } from "@/lib/dither";
 import { Divider } from "./dithercn/divider";
-import { Decode } from "./dither/decode";
 import { TechMarquee } from "./tech-marquee";
 
 /** Hover fill for the icon tiles: cobalt at a quarter of the Bayer cells. */
@@ -61,12 +60,11 @@ const GROUPS: Group[] = [
 
 export default function TechStack() {
   return (
-    <Decode as="section" id="tech-stack" className="scroll-mt-20 overflow-x-clip py-24 md:py-32">
+    <section id="tech-stack" className="scroll-mt-20 overflow-x-clip py-24 md:py-32">
       <div className="mx-auto max-w-7xl px-5 md:px-8">
         <h2 className="max-w-[16ch] text-5xl font-semibold tracking-[-0.04em] md:text-7xl">The tools I reach for</h2>
         <div>
           <a
-            data-ascii="fade"
             href={SOCIALS.cv}
             target="_blank"
             rel="noopener noreferrer"
@@ -78,8 +76,8 @@ export default function TechStack() {
         </div>
       </div>
 
-      {/* Full-bleed strip of what the tools are used for, between two dithered rules. It moves, so it stays out of the decode. */}
-      <div data-ascii="skip" className="mt-16 md:mt-20">
+      {/* Full-bleed strip of what the tools are used for, between two dithered rules. */}
+      <div className="mt-16 md:mt-20">
         <Divider fade={0.35} strength={0.5} />
         <div className="py-8 md:py-10">
           <TechMarquee />
@@ -113,7 +111,7 @@ export default function TechStack() {
           ))}
         </div>
       </div>
-    </Decode>
+    </section>
   );
 }
 

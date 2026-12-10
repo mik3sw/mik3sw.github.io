@@ -1,40 +1,22 @@
 "use client";
 
-import { useRef, useState, type PointerEvent } from "react";
+import { useState } from "react";
 import { ArrowUpRight } from "@phosphor-icons/react";
-import type { AsciiRevealHandle } from "ascii-reveal";
 import { WEBSITES } from "@/lib/config/constants";
 import { cn } from "@/lib/utils";
-import { Decode } from "./dither/decode";
+import { DitherReveal } from "./dither/dither-reveal";
 
 /*
   List of sites with a shared preview. md+: names on the left, a capture of
-  the hovered or focused site on the right; switching site decodes the new
-  capture in from the side of the list. < md: each row carries its own
+  the hovered or focused site on the right; switching site dissolves the
+  new capture in through the Bayer matrix, in coarse cells. < md: each row carries its own
   capture above the text and the shared preview is hidden.
 */
 export default function Websites() {
   const [active, setActive] = useState(0);
-  const decode = useRef<AsciiRevealHandle>(null);
-  const preview = useRef<HTMLSpanElement>(null);
-
-  const show = (i: number, e?: PointerEvent) => {
-    if (i === active) return;
-    setActive(i);
-    const within = preview.current;
-    if (!within) return;
-    const box = within.getBoundingClientRect();
-    // Next frame, once the new capture is the visible one.
-    requestAnimationFrame(() =>
-      decode.current?.reveal({
-        within,
-        origin: { x: box.left, y: e ? e.clientY : box.top + box.height / 2 },
-      })
-    );
-  };
 
   return (
-    <Decode ref={decode} as="section" id="websites" className="scroll-mt-20 py-24 md:py-32">
+    <section id="websites" className="scroll-mt-20 py-24 md:py-32">
       <div className="mx-auto max-w-7xl px-5 md:px-8">
         <h2 className="text-5xl font-semibold tracking-[-0.04em] md:text-7xl">Websites I&apos;ve built</h2>
 
@@ -48,8 +30,8 @@ export default function Websites() {
                     href={site.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    onPointerEnter={(e) => show(i, e)}
-                    onFocus={() => show(i)}
+                    onPointerEnter={() => setActive(i)}
+                    onFocus={() => setActive(i)}
                     className="group block"
                   >
                     <img
@@ -99,11 +81,15 @@ export default function Websites() {
               aria-hidden="true"
               className="sticky top-24 block"
             >
-              <span
-                ref={preview}
+              <DitherReveal
+                as="span"
+                delay={0.15}
+                cell={6}
+                duration={640}
+                replay={active}
                 className="relative block aspect-[16/10] overflow-hidden rounded-xl border border-line bg-surface"
               >
-                {/* Every capture stays mounted, so a switch is a decode, not a load. */}
+                {/* Every capture stays mounted, so a switch is a dissolve, not a load. */}
                 {WEBSITES.map((site, i) => (
                   <img
                     key={site.name}
@@ -118,12 +104,12 @@ export default function Websites() {
                     )}
                   />
                 ))}
-              </span>
+              </DitherReveal>
             </a>
           </div>
         </div>
       </div>
-    </Decode>
+    </section>
   );
 }
 

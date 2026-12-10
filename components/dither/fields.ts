@@ -55,30 +55,3 @@ float field(vec2 uv, vec2 res, float t) {
 }
 `;
 
-/**
- * Contact: a sun of dots that rises from the bottom edge as the chapter
- * scrolls in (`sunRise`, 0 to 1), with rays turning slowly around it.
- */
-export const SUNRISE_FIELD = `
-float field(vec2 uv, vec2 res, float t) {
-  float aspect = res.x / res.y;
-  float radius = 0.54;
-  vec2 c = vec2(0.8 * aspect, -0.56 + sunRise * 0.5);
-  vec2 p = vec2(uv.x * aspect, uv.y) - c;
-  float r = length(p);
-  float disc = 1.0 - step(radius, r);
-  // Height inside the disc: 0 at the centre, 1 at the top.
-  float h = clamp(p.y / radius, 0.0, 1.0);
-  // Retro sunset cuts: wide near the horizon, closing up towards the top,
-  // drifting slowly downwards.
-  float band = fract(h * 10.0 + t * 0.06);
-  float gap = 0.62 * (1.0 - smoothstep(0.05, 0.75, h));
-  float body = disc * step(gap, band) * mix(0.95, 0.62, h);
-  // A halo outside the rim with slow rays turning through it.
-  float rays = 0.5 + 0.5 * sin(atan(p.y, p.x) * 22.0 - t * 0.15);
-  float halo = (1.0 - disc) * exp(-(r - radius) * 4.5) * (0.34 + 0.16 * rays);
-  float tone = max(body, halo);
-  // Nothing until the chapter starts to come in.
-  return tone * smoothstep(0.0, 0.2, sunRise);
-}
-`;
