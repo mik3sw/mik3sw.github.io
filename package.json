@@ -7,7 +7,8 @@
     "build": "next build --turbopack",
     "start": "next start",
     "lint": "eslint",
-    "activity": "node scripts/github-activity.mjs"
+    "activity": "node scripts/github-activity.mjs",
+    "og": "bash scripts/render-og.sh"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

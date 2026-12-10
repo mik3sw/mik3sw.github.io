@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono, Schibsted_Grotesk } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -8,6 +8,7 @@ import { Analytics } from "@/components/analytics";
 import { CookieBanner } from "@/components/cookie-banner";
 import Footer from "@/components/ui/footer-component";
 import { SOCIALS } from "@/lib/config/constants";
+import { pageMetadata, SITE_URL } from "@/lib/seo";
 
 const schibsted = Schibsted_Grotesk({
   variable: "--font-schibsted",
@@ -21,14 +22,12 @@ const jetbrains = JetBrains_Mono({
   display: "swap",
 });
 
-const siteUrl = "https://mik3sw.github.io";
+const siteUrl = SITE_URL;
 const description =
   "Personal portfolio of Michele Angelo Marcucci, AI Software Engineer based in Milan specializing in AI pipeline integrations, web and desktop applications.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Michele Angelo Marcucci | AI Software Engineer",
-  description,
   keywords: [
     "Michele Angelo Marcucci",
     "AI Software Engineer",
@@ -37,28 +36,19 @@ export const metadata: Metadata = {
     "Milan",
   ],
   authors: [{ name: "Michele Angelo Marcucci" }],
-  alternates: { canonical: "/" },
-  openGraph: {
-    type: "website",
-    url: siteUrl,
+  ...pageMetadata({
     title: "Michele Angelo Marcucci | AI Software Engineer",
     description,
-    siteName: "Michele Angelo Marcucci",
-    images: [
-      {
-        url: "/og.png",
-        width: 1200,
-        height: 630,
-        alt: "Michele Angelo Marcucci | AI Software Engineer",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Michele Angelo Marcucci | AI Software Engineer",
-    description,
-    images: ["/og.png"],
-  },
+    path: "/",
+  }),
+};
+
+/** Browser chrome on mobile follows the page background in each theme. */
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f9fafb" },
+    { media: "(prefers-color-scheme: dark)", color: "#0d0e11" },
+  ],
 };
 
 const personJsonLd = {

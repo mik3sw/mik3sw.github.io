@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CookieSettingsButton } from "@/components/cookie-settings-button";
 import { LegalPage } from "@/components/legal-page";
+import { pageMetadata } from "@/lib/seo";
 import { GA_MEASUREMENT_ID } from "@/lib/config/constants";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Cookie policy | Michele Angelo Marcucci",
   description: "Every cookie and browser storage item mik3sw.github.io uses, and how to change your choice.",
-  alternates: { canonical: "/cookies" },
-};
+  path: "/cookies",
+});
 
 type StoredItem = {
   name: string;
