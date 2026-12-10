@@ -63,8 +63,13 @@ export function SiteHeader() {
           <a
             href={onHome ? "#top" : "/"}
             onClick={() => menuOpen && setMenuOpen(false)}
-            className="text-[15px] font-semibold tracking-tight"
+            className="inline-flex items-center gap-2.5 text-[15px] font-semibold tracking-tight"
           >
+            {/* The mark: a 2x2 Bayer tile, the smallest dither there is. */}
+            <svg viewBox="0 0 4 4" aria-hidden="true" shapeRendering="crispEdges" className="size-3.5 fill-signal">
+              <path d="M0 0h2v2H0zM2 2h2v2H2z" />
+              <path d="M2 0h2v2H2z" className="opacity-35" />
+            </svg>
             {COMPANY_INFO.name}
           </a>
 

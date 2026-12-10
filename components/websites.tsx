@@ -1,37 +1,55 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState, type PointerEvent } from "react";
 import { ArrowUpRight } from "@phosphor-icons/react";
+import type { AsciiRevealHandle } from "ascii-reveal";
 import { WEBSITES } from "@/lib/config/constants";
 import { cn } from "@/lib/utils";
-import { AnimatedHeading } from "./motion/animated-heading";
-import { Reveal } from "./reveal";
+import { Decode } from "./dither/decode";
 
 /*
   List of sites with a shared preview. md+: names on the left, a capture of
-  the hovered or focused site on the right. < md: each row carries its own
+  the hovered or focused site on the right; switching site decodes the new
+  capture in from the side of the list. < md: each row carries its own
   capture above the text and the shared preview is hidden.
 */
 export default function Websites() {
   const [active, setActive] = useState(0);
+  const decode = useRef<AsciiRevealHandle>(null);
+  const preview = useRef<HTMLSpanElement>(null);
+
+  const show = (i: number, e?: PointerEvent) => {
+    if (i === active) return;
+    setActive(i);
+    const within = preview.current;
+    if (!within) return;
+    const box = within.getBoundingClientRect();
+    // Next frame, once the new capture is the visible one.
+    requestAnimationFrame(() =>
+      decode.current?.reveal({
+        within,
+        origin: { x: box.left, y: e ? e.clientY : box.top + box.height / 2 },
+      })
+    );
+  };
 
   return (
-    <section id="websites" className="scroll-mt-20 py-24 md:py-32">
+    <Decode ref={decode} as="section" id="websites" className="scroll-mt-20 py-24 md:py-32">
       <div className="mx-auto max-w-7xl px-5 md:px-8">
-        <AnimatedHeading text="Websites I've built" className="text-5xl font-semibold tracking-[-0.04em] md:text-7xl" />
+        <h2 className="text-5xl font-semibold tracking-[-0.04em] md:text-7xl">Websites I&apos;ve built</h2>
 
         <div className="mt-14 grid grid-cols-1 md:mt-20 md:grid-cols-12 md:gap-10">
           <ul className="divide-y divide-line md:col-span-5">
             {WEBSITES.map((site, i) => {
               const isActive = active === i;
               return (
-                <Reveal as="li" key={site.name} delay={i * 0.06} className="py-10 first:pt-0 last:pb-0 md:py-9">
+                <li key={site.name} className="py-10 first:pt-0 last:pb-0 md:py-9">
                   <a
                     href={site.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    onPointerEnter={() => setActive(i)}
-                    onFocus={() => setActive(i)}
+                    onPointerEnter={(e) => show(i, e)}
+                    onFocus={() => show(i)}
                     className="group block"
                   >
                     <img
@@ -67,12 +85,12 @@ export default function Websites() {
                       {site.description}
                     </span>
                   </a>
-                </Reveal>
+                </li>
               );
             })}
           </ul>
 
-          <Reveal delay={0.15} className="hidden md:col-span-7 md:block">
+          <div className="hidden md:col-span-7 md:block">
             <a
               href={WEBSITES[active].href}
               target="_blank"
@@ -81,8 +99,11 @@ export default function Websites() {
               aria-hidden="true"
               className="sticky top-24 block"
             >
-              <span className="relative block aspect-[16/10] overflow-hidden rounded-xl border border-line bg-surface">
-                {/* Every capture stays mounted so switching is a crossfade, not a load. */}
+              <span
+                ref={preview}
+                className="relative block aspect-[16/10] overflow-hidden rounded-xl border border-line bg-surface"
+              >
+                {/* Every capture stays mounted, so a switch is a decode, not a load. */}
                 {WEBSITES.map((site, i) => (
                   <img
                     key={site.name}
@@ -92,17 +113,17 @@ export default function Websites() {
                     alt=""
                     loading="lazy"
                     className={cn(
-                      "absolute inset-0 size-full object-cover object-top transition-[opacity,scale] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]",
-                      i === active ? "opacity-100" : "opacity-0 motion-safe:scale-[1.04]"
+                      "absolute inset-0 size-full object-cover object-top",
+                      i === active ? "visible" : "invisible"
                     )}
                   />
                 ))}
               </span>
             </a>
-          </Reveal>
+          </div>
         </div>
       </div>
-    </section>
+    </Decode>
   );
 }
 

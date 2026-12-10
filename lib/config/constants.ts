@@ -123,10 +123,10 @@ export const PROJECTS: Project[] = [
     tags: ["Swift", "SwiftUI", "macOS"],
     repo: "https://github.com/mik3sw/OneClick",
     image: {
-      src: raw("OneClick", "imgs/darkThemes/1.png"),
-      width: 750,
-      height: 1622,
-      alt: "OneClick menubar panel with toggles for hidden files, dark mode and caffeinate",
+      src: "/projects/oneclick/panel.webp",
+      width: 772,
+      height: 1066,
+      alt: "OneClick menubar panel with toggles for the desktop, Dock, hidden files, dark mode and keep awake, plus custom actions",
     },
   },
   {

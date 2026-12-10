@@ -3,9 +3,9 @@ import { SiOllama, SiTelegram } from "@icons-pack/react-simple-icons";
 import { PROJECTS, SOCIALS, type Project } from "@/lib/config/constants";
 import { cn } from "@/lib/utils";
 import { BeforeAfter } from "./before-after";
-import { AnimatedHeading } from "./motion/animated-heading";
+import { DitherFade } from "./dithercn/dither-fade";
+import { Decode } from "./dither/decode";
 import { SpotlightTile } from "./motion/spotlight-tile";
-import { Reveal } from "./reveal";
 
 /*
   Bento, one cell per project (6). The grid packs densely so OneClick can
@@ -92,7 +92,7 @@ function Alembic({ project }: { project: Project }) {
         alt=""
         width={160}
         height={160}
-        className="float-slow order-first size-20 sm:order-none sm:size-40"
+        className="order-first size-20 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-rotate-6 sm:order-none sm:size-40"
       />
     </div>
   );
@@ -177,7 +177,9 @@ const PHONE_LIFT = [
 function GymTonic({ project }: { project: Project }) {
   return (
     <div className="flex h-full flex-col">
-      <div className="relative flex h-64 justify-center gap-3 overflow-hidden bg-[color-mix(in_oklch,var(--signal)_14%,var(--surface))] px-6 pt-6 sm:h-80 sm:gap-5 md:px-8">
+      <div className="relative flex h-64 justify-center gap-3 overflow-hidden bg-[color-mix(in_oklch,var(--signal)_8%,var(--surface))] px-6 pt-6 sm:h-80 sm:gap-5 md:px-8">
+        {/* Dots rise from the floor of the panel, behind the phones. */}
+        <DitherFade side="bottom" size="85%" color="--dither-ink" className="opacity-40" />
         {project.screens!.map((screen, i) => (
           <div
             key={screen.src}
@@ -257,47 +259,39 @@ function renderTile(project: Project) {
 
 export default function Projects() {
   return (
-    <section id="projects" className="scroll-mt-20 py-24 md:py-32">
+    <Decode as="section" id="projects" className="scroll-mt-20 py-24 md:py-32">
       <div className="mx-auto max-w-7xl px-5 md:px-8">
-        <AnimatedHeading text="Selected work" className="text-5xl font-semibold tracking-[-0.04em] md:text-7xl" />
-        <Reveal delay={0.2}>
-          <p className="mt-5 max-w-[52ch] text-lg leading-relaxed text-muted-foreground">
-            From native macOS apps to AI tooling and computer vision. More on{" "}
-            <a
-              href={SOCIALS.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-foreground underline decoration-signal decoration-2 underline-offset-4"
-            >
-              GitHub
-            </a>
-            .
-          </p>
-        </Reveal>
+        <h2 className="text-5xl font-semibold tracking-[-0.04em] md:text-7xl">Selected work</h2>
+        <p className="mt-5 max-w-[52ch] text-lg leading-relaxed text-muted-foreground">
+          From native macOS apps to AI tooling and computer vision. More on{" "}
+          <a
+            href={SOCIALS.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-foreground underline decoration-signal decoration-2 underline-offset-4"
+          >
+            GitHub
+          </a>
+          .
+        </p>
 
         <ul className="mt-14 grid grid-flow-row-dense grid-cols-1 gap-4 md:mt-20 md:grid-cols-2 lg:grid-cols-6">
-          {PROJECTS.map((project, i) => (
-            <Reveal
-              as="li"
-              key={project.title}
-              delay={(i % 3) * 0.06}
-              className={cn(LAYOUT[project.title], "list-none")}
-            >
+          {PROJECTS.map((project) => (
+            <li key={project.title} className={cn(LAYOUT[project.title], "list-none")}>
               <SpotlightTile
-                className={cn(
-                  "group relative h-full overflow-hidden rounded-xl border border-line bg-surface transition-colors hover:border-foreground/25",
-                  project.title === "Alembic" &&
-                    "bg-dots bg-[color-mix(in_oklch,var(--signal)_10%,var(--surface))]"
-                )}
+                className="group relative h-full overflow-hidden rounded-xl border border-line bg-surface transition-colors hover:border-foreground/25"
               >
-                {/* Above the spotlight glow; also the stretched link's containing block. */}
+                {project.title === "Alembic" && (
+                  <DitherFade side="right" size="70%" color="--dither-ink" className="opacity-30" />
+                )}
+                {/* Above the dithered glow; also the stretched link's containing block. */}
                 <div className="relative z-[1] h-full">{renderTile(project)}</div>
               </SpotlightTile>
-            </Reveal>
+            </li>
           ))}
         </ul>
       </div>
-    </section>
+    </Decode>
   );
 }
 

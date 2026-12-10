@@ -12,7 +12,6 @@ import {
   useVelocity,
   wrap,
 } from "motion/react";
-import { Asterisk } from "@phosphor-icons/react";
 
 const SKILLS = [
   "RAG pipelines",
@@ -28,13 +27,22 @@ const SKILLS = [
 /** Percent of one copy's width travelled per second when the page is still. */
 const BASE_SPEED = 2.2;
 
+/** A plus drawn on a 5 by 5 pixel grid, the separator between skills. */
+function PixelMark() {
+  return (
+    <svg viewBox="0 0 5 5" aria-hidden="true" shapeRendering="crispEdges" className="size-[0.42em] shrink-0 fill-signal">
+      <path d="M2 0h1v2h2v1H3v2H2V3H0V2h2z" />
+    </svg>
+  );
+}
+
 function Row() {
   return (
     <div className="flex shrink-0 items-center">
       {SKILLS.map((skill) => (
         <Fragment key={skill}>
           <span className="px-6 whitespace-nowrap md:px-10">{skill}</span>
-          <Asterisk weight="bold" className="size-[0.6em] shrink-0 text-signal" />
+          <PixelMark />
         </Fragment>
       ))}
     </div>

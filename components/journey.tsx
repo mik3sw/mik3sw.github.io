@@ -8,11 +8,16 @@ import {
   useReducedMotion,
   useScroll,
   useSpring,
+  useTransform,
 } from "motion/react";
 import { PRINCIPLES } from "@/lib/config/constants";
+import { ditherMaskStyle } from "@/lib/dither";
 import { cn } from "@/lib/utils";
-import { AnimatedHeading } from "./motion/animated-heading";
-import { Reveal } from "./reveal";
+import { DitherFade } from "./dithercn/dither-fade";
+import { Decode } from "./dither/decode";
+
+/** The progress fill: a half-tone column, so the track reads as dots. */
+const FILL = ditherMaskStyle(0.5, { cell: 2 });
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -38,25 +43,26 @@ export default function Journey() {
   // Progress line that fills as the list is read.
   const { scrollYProgress } = useScroll({ target: list, offset: ["start 55%", "end 55%"] });
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 });
+  // Clipped rather than scaled, so the dots never stretch.
+  const clipPath = useTransform(progress, (v) => `inset(0 0 ${((1 - v) * 100).toFixed(2)}% 0)`);
 
   return (
-    <section id="journey" className="scroll-mt-20 py-24 md:py-32">
+    <Decode as="section" id="journey" className="scroll-mt-20 py-24 md:py-32">
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-14 px-5 md:px-8 lg:grid-cols-12 lg:gap-8">
         {/* Sticky rail on desktop with the peep for the active principle; stacked intro below lg. */}
         <div className="lg:col-span-5">
           <div className="lg:sticky lg:top-24">
-            <AnimatedHeading text="How I work" className="text-5xl font-semibold tracking-[-0.04em] md:text-7xl" />
-            <Reveal delay={0.15}>
-              <p className="mt-6 max-w-[40ch] text-lg leading-relaxed text-muted-foreground">
+            <h2 className="text-5xl font-semibold tracking-[-0.04em] md:text-7xl">How I work</h2>
+            <p className="mt-6 max-w-[40ch] text-lg leading-relaxed text-muted-foreground">
                 I design, build and optimize software end to end, and reach for AI when a problem
                 calls for it. I studied Information Technology at the University of Milano-Bicocca.
               </p>
-            </Reveal>
 
             <div
               aria-hidden="true"
               className="relative mt-10 hidden aspect-[5/4] max-w-sm overflow-hidden rounded-xl bg-panel lg:block"
             >
+              <DitherFade side="bottom" size="75%" color="--dither-ink" className="opacity-60" />
               <AnimatePresence initial={false} mode="popLayout">
                 <motion.img
                   key={PRINCIPLES[active].art}
@@ -78,8 +84,8 @@ export default function Journey() {
           <span aria-hidden="true" className="absolute top-3 bottom-3 left-[7px] w-px bg-line" />
           <motion.span
             aria-hidden="true"
-            style={{ scaleY: reduce ? 1 : progress }}
-            className="absolute top-3 bottom-3 left-[6px] w-[3px] origin-top bg-signal"
+            style={{ clipPath: reduce ? undefined : clipPath, ...FILL }}
+            className="absolute top-3 bottom-3 left-[2px] w-[12px] bg-signal"
           />
 
           <ol ref={list} className="space-y-16 lg:space-y-28">
@@ -93,11 +99,11 @@ export default function Journey() {
                     animate={{ scale: isActive ? 1 : 0.6 }}
                     transition={{ type: "spring", stiffness: 300, damping: 20 }}
                     className={cn(
-                      "absolute top-2.5 -left-10 size-[15px] rounded-full border-2 transition-colors duration-500 md:-left-14",
+                      "absolute top-2.5 -left-10 size-[15px] border-2 transition-colors duration-500 md:-left-14",
                       isActive ? "border-signal bg-signal" : "border-line bg-background"
                     )}
                   />
-                  <Reveal>
+                  <div>
                     <h3
                       className={cn(
                         "text-3xl font-semibold tracking-[-0.03em] transition-colors duration-500 md:text-4xl",
@@ -114,14 +120,14 @@ export default function Journey() {
                         <li key={tag}>{tag}</li>
                       ))}
                     </ul>
-                  </Reveal>
+                  </div>
                 </li>
               );
             })}
           </ol>
         </div>
       </div>
-    </section>
+    </Decode>
   );
 }
 

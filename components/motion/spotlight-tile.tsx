@@ -2,15 +2,15 @@
 
 import { useRef, type ReactNode } from "react";
 import { motion, useMotionValue, useReducedMotion, useSpring } from "motion/react";
-import { cn } from "@/lib/utils";
+import { DitherSpot } from "../dither/dither-spot";
 
 const SPRING = { stiffness: 160, damping: 20 };
 const MAX_TILT = 4;
 
 /**
- * Project tile that tilts slightly toward the pointer and carries a cobalt
- * glow under it (see .spotlight in globals.css). Pointer position is written
- * straight to CSS variables, never to React state.
+ * Project tile that tilts slightly toward the pointer and carries a dithered
+ * cobalt glow under it (DitherSpot). Pointer position is written straight to
+ * CSS variables, never to React state. The tile decodes in as a surface.
  */
 export function SpotlightTile({ children, className }: { children: ReactNode; className?: string }) {
   const ref = useRef<HTMLElement>(null);
@@ -22,7 +22,8 @@ export function SpotlightTile({ children, className }: { children: ReactNode; cl
     <motion.article
       ref={ref}
       style={{ rotateX, rotateY, transformPerspective: 1200 }}
-      className={cn("spotlight", className)}
+      data-ascii="surface"
+      className={className}
       onPointerMove={(e) => {
         const el = ref.current;
         if (!el || e.pointerType !== "mouse") return;
@@ -40,6 +41,7 @@ export function SpotlightTile({ children, className }: { children: ReactNode; cl
         rotateY.set(0);
       }}
     >
+      <DitherSpot />
       {children}
     </motion.article>
   );

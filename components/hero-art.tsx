@@ -12,7 +12,12 @@ import {
 } from "motion/react";
 import { SiHuggingface, SiPython, SiPytorch, SiSwift, type IconType } from "@icons-pack/react-simple-icons";
 import { HERO_PEEP } from "@/lib/config/constants";
+import { DitherShader, ditherMaskStyle } from "@/lib/dither";
 import { cn } from "@/lib/utils";
+import { PANEL_FIELD } from "./dither/fields";
+
+/** Half-tone shadow for the badges: the tile's footprint at 50% Bayer. */
+const SHADOW = ditherMaskStyle(0.5, { cell: 2 });
 
 type Badge = {
   Icon: IconType;
@@ -59,9 +64,12 @@ function FloatingBadge({
           title={badge.label}
           animate={reduce ? undefined : { y: [0, -10, 0], rotate: [0, index % 2 ? 4 : -4, 0] }}
           transition={{ duration: badge.period, repeat: Infinity, ease: "easeInOut" }}
-          className="grid size-12 place-items-center rounded-xl border border-line bg-background shadow-[0_14px_30px_-14px_color-mix(in_oklch,var(--signal)_55%,transparent)] sm:size-16"
+          className="relative size-12 sm:size-16"
         >
-          <Icon className="size-6 sm:size-7" aria-hidden="true" />
+          <span aria-hidden="true" className="absolute inset-0 translate-x-1.5 translate-y-1.5 rounded-xl bg-signal" style={SHADOW} />
+          <span className="relative grid size-full place-items-center rounded-xl border border-line bg-background">
+            <Icon className="size-6 sm:size-7" aria-hidden="true" />
+          </span>
         </motion.div>
       </motion.div>
     </motion.div>
@@ -69,7 +77,7 @@ function FloatingBadge({
 }
 
 /**
- * Hero illustration: the peep on a light panel that tilts toward the pointer,
+ * Hero illustration: the peep on a dithered panel that tilts toward the pointer,
  * drifts on scroll, and is orbited by floating tool badges at different depths.
  */
 export function HeroArt() {
@@ -111,12 +119,12 @@ export function HeroArt() {
           style={reduce ? undefined : { rotateX, rotateY, transformPerspective: 1000 }}
           className="hero-unveil group relative aspect-[4/5] w-full overflow-hidden rounded-xl bg-panel"
         >
-          {/* Slow breathing halo behind the head. */}
-          <motion.div
-            aria-hidden="true"
-            animate={reduce ? undefined : { scale: [1, 1.08, 1], opacity: [0.55, 0.8, 0.55] }}
-            transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute top-[14%] left-1/2 aspect-square w-[62%] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,color-mix(in_oklch,var(--signal)_38%,transparent),transparent_68%)]"
+          {/* The panel is a dither: a breathing glow behind the head over a floor of dots. */}
+          <DitherShader
+            field={PANEL_FIELD}
+            palette={["--panel", "--dither-ink"]}
+            stillTime={2}
+            className="absolute inset-0"
           />
           {/* Both frames stay mounted so the hover swap never flickers. */}
           <img
