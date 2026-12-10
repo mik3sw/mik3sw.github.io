@@ -13,8 +13,8 @@ import {
 import { PRINCIPLES } from "@/lib/config/constants";
 import { ditherMaskStyle } from "@/lib/dither";
 import { cn } from "@/lib/utils";
-import { DitherFade } from "./dithercn/dither-fade";
-import { DitherReveal } from "./dither/dither-reveal";
+import { Reveal } from "./motion/reveal";
+import { SectionTitle } from "./motion/section-title";
 
 /** The progress fill: a half-tone column, so the track reads as dots. */
 const FILL = ditherMaskStyle(0.5, { cell: 2 });
@@ -52,20 +52,14 @@ export default function Journey() {
         {/* Sticky rail on desktop with the peep for the active principle; stacked intro below lg. */}
         <div className="lg:col-span-5">
           <div className="lg:sticky lg:top-24">
-            <h2 className="text-5xl font-semibold tracking-[-0.04em] md:text-7xl">How I work</h2>
-            <p className="mt-6 max-w-[40ch] text-lg leading-relaxed text-muted-foreground">
+            <SectionTitle>How I work</SectionTitle>
+            <Reveal as="p" delay={0.1} className="mt-6 max-w-[40ch] text-lg leading-relaxed text-muted-foreground">
               I design, build and optimize software end to end, and reach for AI when a problem
               calls for it. I studied Information Technology at the University of Milano-Bicocca.
-            </p>
+            </Reveal>
 
-            <DitherReveal
-              aria-hidden="true"
-              delay={0.2}
-              cell={6}
-              duration={720}
-              className="relative mt-10 hidden aspect-[5/4] max-w-sm overflow-hidden rounded-xl bg-panel lg:block"
-            >
-              <DitherFade side="bottom" size="75%" color="--dither-ink" className="opacity-60" />
+            <Reveal delay={0.2} className="mt-10 hidden max-w-sm lg:block">
+              <div aria-hidden="true" className="relative aspect-[5/4] overflow-hidden rounded-xl bg-panel">
               <AnimatePresence initial={false} mode="popLayout">
                 <motion.img
                   key={PRINCIPLES[active].art}
@@ -78,7 +72,8 @@ export default function Journey() {
                   className="absolute bottom-0 left-1/2 w-[88%] -translate-x-1/2"
                 />
               </AnimatePresence>
-            </DitherReveal>
+              </div>
+            </Reveal>
           </div>
         </div>
 

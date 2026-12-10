@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { SOCIAL_LINKS } from "@/lib/config/constants";
 import { cn } from "@/lib/utils";
+import { Contours } from "./dithercn/contours";
 import { NAV_LINKS } from "./site-nav";
 import { SocialIcon } from "./social-icon";
 
@@ -63,8 +64,18 @@ export function MobileMenu({ open, activeHref, onHome, onClose }: MobileMenuProp
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.25 }}
-          className="fixed inset-0 z-40 flex flex-col bg-background px-5 pt-24 pb-[max(2rem,env(safe-area-inset-bottom))] md:hidden"
+          className="fixed inset-0 isolate z-40 flex flex-col bg-background px-5 pt-24 pb-[max(2rem,env(safe-area-inset-bottom))] md:hidden"
         >
+          {/* A slowly drifting dithered topographic map in the bottom right corner, fading out towards the links. */}
+          <motion.div
+            aria-hidden="true"
+            initial={{ opacity: 0, scale: 1.06 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 1.2, delay: 0.15, ease: EASE }}
+            className="pointer-events-none absolute right-0 bottom-0 -z-10 h-[62%] w-full origin-bottom-right [mask-image:radial-gradient(ellipse_100%_100%_at_100%_100%,#000_25%,transparent_75%)]"
+          >
+            <Contours lines={12} scale={1.2} speed={1.4} className="absolute inset-0" />
+          </motion.div>
           <nav aria-label="Primary" className="flex-1">
             <ul className="space-y-2">
               {links.map((link, i) => {

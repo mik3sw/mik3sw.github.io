@@ -101,9 +101,9 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${schibsted.variable} ${jetbrains.variable} antialiased`}>
-        {/* Without JavaScript the dither reveal never runs, so show everything. */}
+        {/* Without JavaScript the entrances never run, so show everything. */}
         <noscript>
-          <style>{".dither-reveal{-webkit-mask-image:none!important;mask-image:none!important}"}</style>
+          <style>{"[data-reveal]{opacity:1!important;transform:none!important;filter:none!important}"}</style>
         </noscript>
         <script
           type="application/ld+json"

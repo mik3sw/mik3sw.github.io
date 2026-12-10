@@ -3,6 +3,8 @@ import { ContactEmail } from "./contact-email";
 import { CopyEmail } from "./copy-email";
 import { Galaxy } from "./dithercn/galaxy";
 import { Magnetic } from "./motion/magnetic";
+import { Reveal } from "./motion/reveal";
+import { SectionTitle } from "./motion/section-title";
 import { SocialIcon } from "./social-icon";
 
 /*
@@ -29,14 +31,14 @@ export default function Contact() {
       </div>
 
       <div className="relative mx-auto max-w-7xl px-5 md:px-8">
-        <h2 className="max-w-[14ch] text-6xl leading-[0.95] font-semibold tracking-[-0.045em] text-balance md:text-8xl">
+        <SectionTitle className="max-w-[14ch] text-6xl leading-[0.95] tracking-[-0.045em] text-balance md:text-8xl">
           Have a project in mind?
-        </h2>
-        <p className="mt-8 max-w-[44ch] text-lg leading-relaxed text-muted-foreground md:text-xl">
+        </SectionTitle>
+        <Reveal as="p" delay={0.1} className="mt-8 max-w-[44ch] text-lg leading-relaxed text-muted-foreground md:text-xl">
           Write me an email or find me on LinkedIn.
-        </p>
+        </Reveal>
 
-        <div className="mt-14 md:mt-20">
+        <Reveal delay={0.2} className="mt-14 md:mt-20">
           <ContactEmail />
 
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
@@ -59,7 +61,7 @@ export default function Contact() {
               ))}
             </ul>
           </div>
-        </div>
+        </Reveal>
       </div>
     </section>
   );

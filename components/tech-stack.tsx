@@ -17,6 +17,9 @@ import {
 import { SOCIALS } from "@/lib/config/constants";
 import { ditherMaskStyle } from "@/lib/dither";
 import { Divider } from "./dithercn/divider";
+import { GithubActivity } from "./github-activity";
+import { Reveal } from "./motion/reveal";
+import { SectionTitle } from "./motion/section-title";
 import { TechMarquee } from "./tech-marquee";
 
 /** Hover fill for the icon tiles: cobalt at a quarter of the Bayer cells. */
@@ -62,8 +65,8 @@ export default function TechStack() {
   return (
     <section id="tech-stack" className="scroll-mt-20 overflow-x-clip py-24 md:py-32">
       <div className="mx-auto max-w-7xl px-5 md:px-8">
-        <h2 className="max-w-[16ch] text-5xl font-semibold tracking-[-0.04em] md:text-7xl">The tools I reach for</h2>
-        <div>
+        <SectionTitle className="max-w-[16ch]">The tools I reach for</SectionTitle>
+        <Reveal delay={0.1}>
           <a
             href={SOCIALS.cv}
             target="_blank"
@@ -73,7 +76,7 @@ export default function TechStack() {
             View CV
             <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </a>
-        </div>
+        </Reveal>
       </div>
 
       {/* Full-bleed strip of what the tools are used for, between two dithered rules. */}
@@ -88,8 +91,8 @@ export default function TechStack() {
       <div className="mx-auto max-w-7xl px-5 md:px-8">
         {/* Asymmetric columns: the first group gets more room. < md: stacked. */}
         <div className="mt-16 grid grid-cols-1 gap-12 md:mt-20 md:grid-cols-[1.25fr_1fr_1fr] md:gap-10">
-          {GROUPS.map((group) => (
-            <div key={group.title}>
+          {GROUPS.map((group, i) => (
+            <Reveal key={group.title} delay={i * 0.1}>
               <h3 className="text-2xl font-semibold tracking-tight">{group.title}</h3>
               <p className="mt-2 max-w-[34ch] text-muted-foreground">{group.note}</p>
               <ul className="mt-8 grid grid-cols-2 gap-x-6 gap-y-6">
@@ -107,9 +110,11 @@ export default function TechStack() {
                   </li>
                 ))}
               </ul>
-            </div>
+            </Reveal>
           ))}
         </div>
+
+        <GithubActivity />
       </div>
     </section>
   );

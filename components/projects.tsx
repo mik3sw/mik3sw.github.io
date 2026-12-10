@@ -4,8 +4,10 @@ import { PROJECTS, SOCIALS, type Project } from "@/lib/config/constants";
 import { cn } from "@/lib/utils";
 import { BeforeAfter } from "./before-after";
 import { DitherCard, type DitherCardGlow } from "./dithercn/dither-card";
-import { DitherFade } from "./dithercn/dither-fade";
-import { DitherReveal } from "./dither/dither-reveal";
+import { DitherOrb } from "./dithercn/dither-orb";
+import { LoadingImage } from "./motion/loading-image";
+import { Reveal } from "./motion/reveal";
+import { SectionTitle } from "./motion/section-title";
 
 /*
   Bento, one cell per project (6). The grid packs densely so OneClick can
@@ -28,19 +30,19 @@ const LAYOUT: Record<string, string> = {
 };
 
 /*
-  Each tile is a dithercn DitherCard: a dithered glow, a dithered rim, and a
-  glow that grows through the levels on hover. The glow only ever sits where
-  there is no copy: behind the media at the top of a tile, or behind the
-  logo and icons. Its reach is kept under that zone's size even at the hover
-  size (1.3x), so it never runs under the text.
+  Each tile is a dithercn DitherCard with a dithered rim. Tiles without a
+  screenshot also get a dithered glow that grows on hover, placed only where
+  there is no copy (behind the Alembic logo); its reach stays under that
+  zone even at the hover size (1.3x). Screenshots are never dithered: on
+  those tiles the glow is off (strength 0) and only the rim catches light.
 */
-const GLOW: Record<string, { glow: DitherCardGlow; reach: number }> = {
-  Alembic: { glow: "top-right", reach: 150 },
-  GymTonic: { glow: "top", reach: 190 },
-  OneClick: { glow: "top", reach: 210 },
-  "NPR Painting": { glow: "top", reach: 150 },
-  "Skin Detection": { glow: "top", reach: 170 },
-  "LocalAI Chatbot": { glow: "top-left", reach: 100 },
+const GLOW: Record<string, { glow: DitherCardGlow; reach: number; strength: number }> = {
+  Alembic: { glow: "top-right", reach: 150, strength: 0.45 },
+  GymTonic: { glow: "top", reach: 200, strength: 0 },
+  OneClick: { glow: "top", reach: 200, strength: 0 },
+  "NPR Painting": { glow: "top", reach: 160, strength: 0 },
+  "Skin Detection": { glow: "top", reach: 200, strength: 0 },
+  "LocalAI Chatbot": { glow: "top-right", reach: 200, strength: 0 },
 };
 
 function linkFor(project: Project) {
@@ -118,14 +120,14 @@ function OneClick({ project }: { project: Project }) {
   const img = project.image!;
   return (
     <div className="flex h-full flex-col">
-      <div className="relative min-h-72 flex-1 overflow-hidden">
-        <img
+      <div className="relative min-h-72 flex-1 overflow-hidden bg-[oklch(0.2_0.02_265)]">
+        <LoadingImage
           src={img.src}
           width={img.width}
           height={img.height}
           alt={img.alt}
           loading="lazy"
-          className="absolute inset-x-0 top-0 mx-auto w-[82%] translate-y-6 rounded-t-xl transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-y-3"
+          className="absolute inset-x-0 top-0 mx-auto w-[82%] translate-y-6 rounded-t-xl transition-[opacity,transform,translate,scale] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-y-3"
         />
       </div>
       <div className="p-6 md:p-8">
@@ -140,10 +142,9 @@ function ImageTile({ project, crop = false }: { project: Project; crop?: boolean
   const img = project.image!;
   return (
     <div className="flex h-full flex-col">
-      {/* Inset like NPR, so the card's glow shows round the screenshot. */}
-      <div className="mx-6 mt-6 overflow-hidden rounded-lg md:mx-8 md:mt-8">
+      <div className="relative overflow-hidden">
         {/* crop: zooms past the light padding baked into the screenshot. */}
-        <img
+        <LoadingImage
           src={img.src}
           width={img.width}
           height={img.height}
@@ -151,7 +152,7 @@ function ImageTile({ project, crop = false }: { project: Project; crop?: boolean
           loading="lazy"
           style={{ aspectRatio: crop ? "2 / 1" : `${img.width} / ${img.height}` }}
           className={cn(
-            "block w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]",
+            "block w-full object-cover transition-[opacity,transform,translate,scale] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]",
             crop ? "scale-[1.14] group-hover:scale-[1.18]" : "group-hover:scale-[1.03]"
           )}
         />
@@ -180,7 +181,7 @@ function Npr({ project }: { project: Project }) {
 }
 
 /*
-  Phones rise out of the card's dithered glow and are cropped below. The
+  Phones rise out of a tinted panel and are cropped by its bottom edge. The
   bezel keeps a phone's own radius: it is the one physical object in the grid.
   On hover they lift in turn, as feedback that the tile is the GymTonic one.
 */
@@ -194,9 +195,7 @@ const PHONE_LIFT = [
 function GymTonic({ project }: { project: Project }) {
   return (
     <div className="flex h-full flex-col">
-      <div className="relative flex h-64 justify-center gap-3 overflow-hidden px-6 pt-6 sm:h-80 sm:gap-5 md:px-8">
-        {/* Dots rise from the floor of the panel, behind the phones. */}
-        <DitherFade side="bottom" size="85%" color="--dither-ink" className="opacity-40" />
+      <div className="relative flex h-64 justify-center gap-3 overflow-hidden bg-[color-mix(in_oklch,var(--signal)_8%,var(--surface))] px-6 pt-6 sm:h-80 sm:gap-5 md:px-8">
         {project.screens!.map((screen, i) => (
           <div
             key={screen.src}
@@ -237,7 +236,15 @@ function GymTonic({ project }: { project: Project }) {
 /* A slim strip that closes the grid: the two ends of the bot, then the copy. */
 function LocalAi({ project }: { project: Project }) {
   return (
-    <div className="flex flex-col gap-6 p-6 md:flex-row md:items-center md:gap-10 md:p-8">
+    <div className="relative flex flex-col gap-6 p-6 md:flex-row md:items-center md:gap-10 md:p-8 md:pr-72">
+      {/* The assistant itself: a breathing dithered orb that leans towards the pointer, in the empty right of the strip. */}
+      <DitherOrb
+        aria-hidden="true"
+        background="transparent"
+        size={0.3}
+        glow={0.6}
+        className="pointer-events-none absolute top-0 right-0 size-28 md:inset-y-0 md:right-4 md:h-full md:w-64"
+      />
       <div aria-hidden="true" className="flex shrink-0 items-center gap-3 text-foreground">
         <span className="grid size-14 place-items-center rounded-xl bg-background">
           <SiOllama className="size-7" />
@@ -278,8 +285,8 @@ export default function Projects() {
   return (
     <section id="projects" className="scroll-mt-20 py-24 md:py-32">
       <div className="mx-auto max-w-7xl px-5 md:px-8">
-        <h2 className="text-5xl font-semibold tracking-[-0.04em] md:text-7xl">Selected work</h2>
-        <p className="mt-5 max-w-[52ch] text-lg leading-relaxed text-muted-foreground">
+        <SectionTitle>Selected work</SectionTitle>
+        <Reveal as="p" delay={0.1} className="mt-5 max-w-[52ch] text-lg leading-relaxed text-muted-foreground">
             From native macOS apps to AI tooling and computer vision. More on{" "}
             <a
               href={SOCIALS.github}
@@ -290,24 +297,17 @@ export default function Projects() {
               GitHub
             </a>
             .
-          </p>
+          </Reveal>
 
         <ul className="mt-14 grid grid-flow-row-dense grid-cols-1 gap-4 md:mt-20 md:grid-cols-2 lg:grid-cols-6">
           {PROJECTS.map((project, i) => {
-            const { glow, reach } = GLOW[project.title] ?? { glow: "bottom-right", reach: 220 };
+            const { glow, reach, strength } = GLOW[project.title] ?? { glow: "top", reach: 200, strength: 0 };
             return (
-              <DitherReveal
-                as="li"
-                key={project.title}
-                delay={(i % 3) * 0.08}
-                cell={4}
-                duration={720}
-                className={cn(LAYOUT[project.title], "list-none")}
-              >
+              <Reveal as="li" key={project.title} delay={(i % 3) * 0.1} className={cn(LAYOUT[project.title], "list-none")}>
                 <DitherCard
                   glow={glow}
                   reach={reach}
-                  strength={0.45}
+                  strength={strength}
                   radius={16}
                   interactive
                   className="group h-full gap-0 border-line bg-surface py-0 shadow-none transition-colors hover:border-foreground/25"
@@ -315,7 +315,7 @@ export default function Projects() {
                   {/* The stretched link's containing block. */}
                   <div className="relative h-full">{renderTile(project)}</div>
                 </DitherCard>
-              </DitherReveal>
+              </Reveal>
             );
           })}
         </ul>

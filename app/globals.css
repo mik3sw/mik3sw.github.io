@@ -88,8 +88,6 @@
   --dither-paper: var(--background);
   --dither-cell: 3px;
   --dither-bloom: 0.6;
-  --ascii-accent: var(--signal);
-  --ascii-font: var(--font-jetbrains), ui-monospace, monospace;
 }
 
 .dark {
@@ -204,7 +202,7 @@
   text-underline-offset: 4px;
 }
 
-/* Hero entry: clip reveal for the portrait (the copy decodes in, see Decode). */
+/* Hero entry: clip reveal for the portrait (the copy scrambles in, see ScrambleText). */
 @media (prefers-reduced-motion: no-preference) {
   .hero-unveil {
     animation: hero-unveil 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
